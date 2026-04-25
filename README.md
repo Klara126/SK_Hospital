@@ -3,9 +3,7 @@
 Full-stack integration of the SKUH Hospital Website project.
 
 ## 👥 Team
-- Backend: [@Israaismaill](https://github.com/Israaismaill)
-- Frontend: [@yousseff-osamaa](https://github.com/yousseff-osamaa)
-- Integration: [@Klara126](https://github.com/Klara126)
+israa , fajr , joyce , basmala , renad , nadine, menna , klara , youssef , abdelrahman , mohamed 
 
 ## 📁 Project Structure
 ```
