@@ -1,0 +1,1038 @@
+<!-- Toast Notifications -->
+<div class="toast-container">
+  <div *ngFor="let t of toasts" class="toast" [class.error]="t.type==='error'" [class.warning]="t.type==='warning'">
+    <span class="toast-icon" [class.success]="t.type==='success'" [class.error]="t.type==='error'" [class.warning]="t.type==='warning'">{{ t.icon }}</span>
+    <span class="toast-msg">{{ t.msg }}</span>
+    <button class="toast-close" (click)="dismissToast(t.id)">×</button>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" *ngIf="confirmVisible">
+  <div class="confirm-box">
+    <h3>Confirm Action</h3>
+    <p>{{ confirmMessage }}</p>
+    <div class="confirm-actions">
+      <button (click)="onConfirmNo()" style="background:#f1f5f9; color:#64748b; border:none; padding:0.6rem 1.5rem; border-radius:8px; font-weight:600; cursor:pointer;">Cancel</button>
+      <button (click)="onConfirmYes()" style="background:#dc2626; color:white; border:none; padding:0.6rem 1.5rem; border-radius:8px; font-weight:600; cursor:pointer;">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Login -->
+<div *ngIf="!isAdminLoggedIn" class="section-padding container" style="min-height: 80vh; display: flex; justify-content: center; align-items: center; padding-top: 100px; margin-top: 50px;">
+  <div class="glass" style="padding: 3rem; border-radius: 16px; width: 100%; max-width: 450px; text-align: center;">
+    <h1 class="highlight" style="margin-bottom: 2rem;">Admin Login</h1>
+    <form (ngSubmit)="login()">
+      <div class="form-group" style="text-align: left;">
+        <label>Username</label>
+        <input type="text" name="username" [(ngModel)]="loginData.username" required placeholder="Enter admin username">
+      </div>
+      <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
+        <label>Password</label>
+        <input type="password" name="password" [(ngModel)]="loginData.password" required placeholder="Enter admin password">
+      </div>
+      <p *ngIf="loginError" style="color: #dc2626; margin-bottom: 1rem; font-size: 0.9rem; text-align: center; font-weight: bold;">{{ loginError }}</p>
+      <button type="submit" class="btn btn-primary" style="display: block; width: 50%; margin: 0 auto; padding: 0.75rem; font-size: 1.1rem; text-align: center;">Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Dashboard -->
+<div *ngIf="isAdminLoggedIn">
+<section class="section-padding container">
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <h1 class="highlight" style="margin-top: 50px;">Admin Dashboard</h1>
+    <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 50px;">
+      <button class="btn btn-md" (click)="goToDashboard()"
+        style="background: rgba(0,167,111,0.1); color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; padding: 0.55rem 1.2rem; font-weight: 600; cursor: pointer;">
+        ← Back to Site
+      </button>
+      <button class="btn btn-md btn-danger" (click)="logout()">Logout</button>
+    </div>
+  </div>
+
+<!-- Section Tabs -->
+<div class="admin-tabs">
+  <button class="admin-tab" [class.active]="activeSection==='doctors'"       (click)="setSection('doctors')">Doctors</button>
+  <button class="admin-tab" [class.active]="activeSection==='appointments'"  (click)="setSection('appointments')">Patient Reservations</button>
+  <button class="admin-tab" [class.active]="activeSection==='news'"          (click)="setSection('news')">News</button>
+  <button class="admin-tab" [class.active]="activeSection==='events'"        (click)="setSection('events')">Events</button>
+  <button class="admin-tab" [class.active]="activeSection==='schedules'"     (click)="setSection('schedules')">📅 Schedules</button>
+  <button class="admin-tab" [class.active]="activeSection==='chronic'"       (click)="setSection('chronic')">Chronic Requests</button>
+  <button class="admin-tab" [class.active]="activeSection==='contact'"       (click)="setSection('contact')">Messages</button>
+  <button class="admin-tab" [class.active]="activeSection==='slider'"        (click)="setSection('slider')">Photo Slider</button>
+  <button class="admin-tab" [class.active]="activeSection==='users'"         (click)="setSection('users')">Users Management</button>
+</div>
+
+<!-- ✅ Single hidden file input for hero images — always in DOM, outside any *ngIf -->
+<input
+  type="file"
+  #heroFileInput
+  accept="image/*"
+  style="display:none"
+  (change)="onHeroImageSelected($event)">
+
+<!-- ===================== SLIDER SECTION ===================== -->
+<div *ngIf="activeSection === 'slider'">
+
+  <div style="display:flex; gap:1rem;">
+    <button class="btn btn-green" (click)="openHeroModal()">+ Add Image</button>
+    <button class="btn" style="background:#f1f5f9; color:#475569;" (click)="resetHeroDefaults()">Reset to Defaults</button>
+  </div>
+
+  <!-- Preview Grid -->
+  <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:1.5rem;">
+
+    <!-- Uploaded images -->
+    <div *ngFor="let img of heroSlides; let i = index"
+         style="position:relative; width:180px; height:120px; border-radius:8px; overflow:hidden; border:2px solid #ddd;">
+      <img [src]="img" style="width:100%; height:100%; object-fit:cover;">
+      <div style="position:absolute; top:4px; right:4px; display:flex; gap:4px;">
+        <button class="btn-edit" (click)="moveHeroImage(i, 'up')" [disabled]="i===0" 
+                style="padding:2px 7px; font-size:0.75rem; background: #f8fafc; border: 1px solid #cbd5e1;">↑</button>
+        <button class="btn-edit" (click)="moveHeroImage(i, 'down')" [disabled]="i===heroSlides.length-1" 
+                style="padding:2px 7px; font-size:0.75rem; background: #f8fafc; border: 1px solid #cbd5e1;">↓</button>
+        <button class="btn-edit"   style="padding:2px 7px; font-size:0.75rem;" (click)="openHeroModal(img, i)">✏️</button>
+        <button class="btn-danger" style="padding:2px 7px; font-size:0.75rem;" (click)="deleteHeroImage(i)">🗑️</button>
+      </div>
+      <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);
+                   color:white;font-size:0.7rem;text-align:center;padding:2px;">
+        Custom #{{i+1}}
+      </span>
+    </div>
+
+    </div>
+
+</div>
+<!-- ===================== END SLIDER SECTION ===================== -->
+
+<!-- ===================== HERO IMAGE MODAL (single, no duplicate) ===================== -->
+<div class="modal" *ngIf="showHeroModal">
+  <div class="modal-content" style="max-width:420px; text-align:center;">
+    <h2 style="margin-bottom:1.25rem;">
+      {{ editingHeroIndex > -1 ? 'Edit Image' : 'Add New Image' }}
+    </h2>
+
+    <div class="img-upload-area" (click)="heroFileInput.click()">
+      <div *ngIf="!currentHeroImage" style="color:#94a3b8; padding:1rem;">
+        <div style="font-size:2rem;">🖼️</div>
+        <div>Click to select image</div>
+      </div>
+      <img *ngIf="currentHeroImage" [src]="currentHeroImage"
+           style="max-height:200px; border-radius:8px; object-fit:contain;">
+    </div>
+
+    <div style="display:flex; gap:1rem; justify-content:center; margin-top:1.5rem;">
+      <button class="btn btn-green" (click)="saveHeroImage()">
+        {{ editingHeroIndex > -1 ? 'Update' : 'Save' }}
+      </button>
+      <button class="btn" style="background:#f1f5f9;"
+              (click)="showHeroModal = false; currentHeroImage = ''">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+<!-- ===================== END HERO IMAGE MODAL ===================== -->
+
+<!-- Schedules Management -->
+<div class="glass" *ngIf="activeSection==='schedules'" style="padding: 2rem; border-radius: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="color: var(--primary); margin: 0;">Schedules Management</h2>
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn btn-primary" (click)="openSlideModal()">+ Add Schedule</button>
+            <button class="btn" style="background:#f1f5f9; color:#475569; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;" 
+                    (click)="resetScheduleDefaults()">Reset to Defaults</button>
+        </div>
+    </div>
+
+    <!-- Grid of schedule images -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem;">
+        <div *ngFor="let slide of scheduleSlides; let i = index"
+            style="background: white; border-radius: 12px; overflow: hidden;
+                   box-shadow: 0 4px 12px rgba(0,0,0,0.08); position: relative;">
+
+            <!-- Image -->
+            <img [src]="slide.src" [alt]="slide.alt"
+                style="width: 100%; height: 160px; object-fit: cover; display: block;">
+
+            <!-- Alt text -->
+            <div style="padding: 0.75rem;">
+                <p style="font-size: 0.8rem; color: #64748b; margin: 0; 
+                           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    {{ slide.alt || 'No description' }}
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; gap: 0.4rem; padding: 0 0.75rem 0.75rem; flex-wrap: wrap;">
+                <button class="btn-edit" (click)="moveScheduleSlide(i, 'up')" [disabled]="i===0"
+                    style="flex: 1; font-size: 0.8rem; padding: 0.4rem; min-width: 35px;">↑</button>
+                <button class="btn-edit" (click)="moveScheduleSlide(i, 'down')" [disabled]="i===scheduleSlides.length-1"
+                    style="flex: 1; font-size: 0.8rem; padding: 0.4rem; min-width: 35px;">↓</button>
+                <button class="btn-edit" (click)="openSlideModal(slide, i)"
+                    style="flex: 1.5; font-size: 0.8rem; padding: 0.4rem;">
+                    Edit
+                </button>
+                <button class="btn-danger" (click)="deleteSlide(i)"
+                    style="flex: 1.5; font-size: 0.8rem; padding: 0.4rem;">
+                    Delete
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div *ngIf="scheduleSlides.length === 0"
+            style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #94a3b8;">
+            No schedule images yet. Click "+ Add Schedule" to upload one.
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Modal -->
+<div class="modal" *ngIf="showScheduleModal">
+    <div class="modal-content">
+        <h2 style="margin-top: 0;">
+            {{ editingSlideIndex > -1 ? 'Edit' : 'Add' }} Schedule Image
+        </h2>
+
+        <div class="form-group">
+            <label>Description (Alt Text)</label>
+            <input type="text" [(ngModel)]="currentSlide.alt" name="slideAlt"
+                placeholder="e.g. جدول مواعيد عيادات الجراحة">
+        </div>
+
+        <div class="form-group">
+            <label>Upload Image</label>
+            <input type="file" accept="image/*" (change)="onSlideImageSelected($event)">
+        </div>
+
+        <!-- Preview -->
+        <div *ngIf="currentSlide.src" class="form-group">
+            <label>Preview</label>
+            <img [src]="currentSlide.src"
+                style="width: 100%; max-height: 200px; object-fit: cover;
+                       border-radius: 10px; border: 2px solid #e2e8f0;">
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <button type="button" (click)="showScheduleModal = false"
+                style="flex:1; background:#ddd; color:#333; border:none;
+                       padding:0.6rem; border-radius:8px; cursor:pointer; font-weight:600;">
+                Cancel
+            </button>
+            <button type="button" (click)="saveSlide()" class="btn btn-primary" style="flex:1;">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+    <!-- Doctors Management -->
+    <div class="glass" *ngIf="activeSection==='doctors'" style="padding: 2rem; border-radius: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 style="color: var(--primary); margin: 0;">Doctors Management</h2>
+        <button class="btn btn-primary" (click)="openDoctorModal()">+ Add Doctor</button>
+      </div>
+
+      <!-- Search + Specialty filter -->
+      <div class="filter-bar" style="margin-bottom: 1.25rem;">
+        <select [(ngModel)]="docFilterSpecialty" name="docFilterSpecialty"
+          style="padding: 0.5rem 0.85rem; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 0.9rem; background: white;">
+          <option value="">All Specialties</option>
+          <option *ngFor="let sp of specialties" [value]="sp">{{ sp }}</option>
+        </select>
+        <input type="text" [(ngModel)]="docSearch" name="docSearch" placeholder="Search by name or specialty…"
+          style="flex: 1; padding: 0.5rem 0.85rem; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 0.9rem;">
+        <button *ngIf="docSearch || docFilterSpecialty"
+          (click)="docSearch=''; docFilterSpecialty=''"
+          style="padding: 0.5rem 0.85rem; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer; font-size: 0.9rem;">✕ Clear</button>
+      </div>
+      <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.75rem;" *ngIf="docSearch || docFilterSpecialty">
+        Showing {{ filteredDoctorList.length }} of {{ doctors.length }} doctors
+      </p>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+            <tr>
+              <th style="padding: 1rem;">Image</th>
+              <th style="padding: 1rem;">Name</th>
+              <th style="padding: 1rem;">Specialty</th>
+              <th style="padding: 1rem;">Schedule</th>
+              <th style="padding: 1rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let doc of filteredDoctorList" style="border-bottom: 1px solid #eee;">
+              <td style="padding: 1rem;">
+                <img *ngIf="doc.image" [src]="doc.image" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #eee;" onerror="this.src='https://via.placeholder.com/40'">
+                <span *ngIf="!doc.image" style="display:inline-block; width:40px; height:40px; border-radius:50%; background:#eee; line-height:40px; text-align:center;">No</span>
+              </td>
+              <td style="padding: 1rem; font-weight: 500;">{{ doc.name }}</td>
+              <td style="padding: 1rem;">{{ doc.specialty }}</td>
+              <td style="padding: 1rem;">{{ doc.schedule }}</td>
+              <td style="padding: 1rem; gap: 5px; display: flex;">
+                <button class="btn-edit" (click)="openDoctorModal(doc)">Edit</button>
+                <button class="btn-danger" (click)="deleteDoctor(doc.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredDoctorList.length === 0">
+              <td colspan="5" style="padding: 2rem; text-align: center; color: #64748b;">
+                {{ doctors.length === 0 ? 'No doctors found.' : 'No doctors match your search.' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Appointments Management -->
+    <div class="glass" *ngIf="activeSection==='appointments'" style="padding: 2rem; border-radius: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="color: var(--primary); margin: 0;">Appointments Management</h2>
+        <button class="btn btn-primary" (click)="openAppointmentModal()">+ Add Appointment</button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <input type="text" [(ngModel)]="apptTableSearch" placeholder="🔍 Search by patient or doctor…">
+        <select [(ngModel)]="apptTableSpecialty">
+          <option value="">All Specialties</option>
+          <option *ngFor="let sp of specialties" [value]="sp">{{ sp }}</option>
+        </select>
+        <input type="date" [(ngModel)]="apptDateFilter" title="Filter by date">
+        <button *ngIf="apptDateFilter" (click)="apptDateFilter=''"
+          style="padding:0.5rem 0.85rem; border:1px solid #ddd; border-radius:8px; background:white; cursor:pointer;">✕ Date</button>
+      </div>
+
+      <!-- Count summary -->
+      <div style="margin-bottom:1rem; font-size:0.88rem; color:#64748b; display:flex; align-items:center; gap:0.75rem;">
+        <span style="background:#e0f2fe; color:#0369a1; padding:0.3rem 0.85rem; border-radius:20px; font-weight:700;">
+          {{ filteredAppointments.length }}
+          {{ apptDateFilter ? ' appointment' + (filteredAppointments.length !== 1 ? 's' : '') + ' on ' + apptDateFilter : ' total appointment' + (filteredAppointments.length !== 1 ? 's' : '') }}
+        </span>
+        <span *ngIf="apptDateFilter" style="color:#94a3b8;">({{ patientAppointments.length }} overall)</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+            <tr>
+              <th style="padding: 1rem;">ID / Ref</th>
+              <th style="padding: 1rem;">Patient</th>
+              <th style="padding: 1rem;">Doctor</th>
+              <th style="padding: 1rem;">Date</th>
+              <th style="padding: 1rem;">Status</th>
+              <th style="padding: 1rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let appt of filteredAppointments" style="border-bottom: 1px solid #eee;">
+              <td style="padding: 1rem; font-family: monospace;">{{ appt.reference_id || appt.id }}</td>
+              <td style="padding: 1rem; font-weight: 500;">{{ appt.patient_name || appt.patientName }}</td>
+              <td style="padding: 1rem;">{{ appt.doctor_name || appt.doctorName }}</td>
+              <td style="padding: 1rem;">{{ appt.appointment_date || appt.date }}</td>
+              <td style="padding: 1rem;">
+                <span [ngClass]="appt.status === 'Confirmed' ? 'badge-green' : (appt.status === 'Completed' ? 'badge-blue' : (appt.status === 'Cancelled' ? 'badge-danger' : 'badge-orange'))"
+                  style="padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                  {{ appt.status }}
+                </span>
+              </td>
+              <td style="padding: 1rem; gap: 5px; display: flex;">
+                <button class="btn-edit" (click)="openAppointmentModal(appt)">Edit</button>
+                <button class="btn-danger" (click)="deleteAppointment(appt.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredAppointments.length === 0">
+              <td colspan="6" style="padding: 2rem; text-align: center;">No appointments found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- News Management -->
+    <div class="glass" *ngIf="activeSection==='news'" style="padding: 2rem; border-radius: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--primary); margin: 0;">News Management</h2>
+        <button class="btn btn-primary" (click)="openNewsModal()">+ Add News</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+            <tr>
+              <th style="padding: 1rem;">Title</th>
+              <th style="padding: 1rem;">Category</th>
+              <th style="padding: 1rem;">Date</th>
+              <th style="padding: 1rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let article of news" style="border-bottom: 1px solid #eee;">
+              <td style="padding: 1rem; font-weight: 500;">{{ article.title }}</td>
+              <td style="padding: 1rem;">{{ article.category }}</td>
+              <td style="padding: 1rem;">{{ article.date }}</td>
+              <td style="padding: 1rem; gap: 5px; display: flex;">
+                <button class="btn-edit" (click)="openNewsModal(article)">Edit</button>
+                <button class="btn-danger" (click)="deleteNews(article.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="news.length === 0">
+              <td colspan="4" style="padding: 2rem; text-align: center;">No news found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Events Management -->
+    <div class="glass" *ngIf="activeSection==='events'" style="padding: 2rem; border-radius: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--primary); margin: 0;">Events Management</h2>
+        <button class="btn btn-primary" (click)="openEventModal()">+ Add Event</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+            <tr>
+              <th style="padding: 1rem;">Title</th>
+              <th style="padding: 1rem;">Date</th>
+              <th style="padding: 1rem;">Tag</th>
+              <th style="padding: 1rem;">Location</th>
+              <th style="padding: 1rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ev of eventsList" style="border-bottom: 1px solid #eee;">
+              <td style="padding: 1rem; font-weight: 500;">{{ ev.title }}</td>
+              <td style="padding: 1rem;">{{ ev.date }}</td>
+              <td style="padding: 1rem;">{{ ev.tag }}</td>
+              <td style="padding: 1rem;">{{ ev.location }}</td>
+              <td style="padding: 1rem; gap: 5px; display: flex;">
+                <button class="btn-edit" (click)="openEventModal(ev)">Edit</button>
+                <button class="btn-danger" (click)="deleteEvent(ev.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="eventsList.length === 0">
+              <td colspan="5" style="padding: 2rem; text-align: center;">No events found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Patient Reservations -->
+    <div class="glass" *ngIf="activeSection==='patients'" style="padding: 2rem; border-radius: 16px;">
+      <h2 style="color: var(--primary); margin-bottom: 1.5rem;">Patient Reservations & ID Approvals</h2>
+      <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+        <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+          <tr>
+            <th style="padding: 1rem;">Date</th>
+            <th style="padding: 1rem;">Patient</th>
+            <th style="padding: 1rem;">Phone</th>
+            <th style="padding: 1rem;">Insurance ID File</th>
+            <th style="padding: 1rem;">Status</th>
+            <th style="padding: 1rem;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let req of patientRequests" style="border-bottom: 1px solid #eee;">
+            <td style="padding: 1rem;">{{ req.date }}</td>
+            <td style="padding: 1rem; font-weight: 500;">{{ req.patientName }}</td>
+            <td style="padding: 1rem;">{{ req.patientPhone }}</td>
+            <td style="padding: 1rem;">
+              <a href="javascript:void(0)" style="color: var(--primary); text-decoration: underline;">{{ req.insuranceIdFile }}</a>
+            </td>
+            <td style="padding: 1rem;">
+              <span [ngClass]="req.status === 'Approved' ? 'badge-green' : (req.status === 'Completed' ? 'badge-green' : 'badge-orange')" style="padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                {{ req.status }}
+              </span>
+            </td>
+            <td style="padding: 1rem; display: flex; gap: 5px;">
+              <button *ngIf="req.status === 'Pending'" class="btn btn-sm btn-primary" (click)="approve(req)" style="padding: 0.5rem 1rem;">Approve</button>
+              <button *ngIf="req.status === 'Approved'" class="btn btn-sm btn-green" (click)="processPayment(req)" style="padding: 0.5rem 1rem;">Process Payment</button>
+              <span *ngIf="req.status === 'Completed'" style="color: var(--green); font-weight: 600;">Paid</span>
+            </td>
+          </tr>
+          <tr *ngIf="patientRequests.length === 0">
+            <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">No pending requests.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Chronic Medication Requests -->
+    <div class="glass" *ngIf="activeSection==='chronic'" style="padding: 2rem; border-radius: 16px;">
+      <h2 style="color: var(--primary); margin-bottom: 1.5rem;">Chronic Medication Requests</h2>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+            <tr>
+              <th style="padding: 1rem;">Patient</th>
+              <th style="padding: 1rem;">Email</th>
+              <th style="padding: 1rem;">Medication</th>
+              <th style="padding: 1rem;">Date</th>
+              <th style="padding: 1rem;">Documents</th>
+              <th style="padding: 1rem;">Status</th>
+              <th style="padding: 1rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of chronicRequests" style="border-bottom: 1px solid #eee; vertical-align: top;">
+              <td style="padding: 1rem; font-weight: 500;">{{ req.patientName || req.patient_name }}</td>
+              <td style="padding: 1rem; color: var(--text-muted); font-size: 0.88rem;">{{ req.patientEmail || req.patient_email }}</td>
+              <td style="padding: 1rem;">
+                <div style="font-weight: 600; font-size: 0.9rem;">{{ req.medName || req.med_name || '—' }}</div>
+                <div style="font-size: 0.8rem; color: #64748b;">{{ req.condition || '—' }}</div>
+              </td>
+              <td style="padding: 1rem; font-size: 0.88rem; color: #64748b;">
+                {{ req.date || req.created_at | slice:0:10 }}
+              </td>
+
+              <!-- Documents column -->
+              <td style="padding: 1rem;">
+                <!-- Medical Report Images -->
+                <div *ngIf="req.medicalReport?.length > 0" style="margin-top: 0.75rem;">
+                    <p style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.5rem;">
+                        📋 Medical Report
+                    </p>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <div *ngFor="let img of req.medicalReport; let i = index">
+                            <img *ngIf="img.startsWith('data:image')"
+                                [src]="img"
+                                (click)="openLightbox(req.medicalReport, i)"
+                                style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px; 
+                                       cursor: pointer; border: 2px solid #e2e8f0; transition: transform 0.2s;"
+                                onmouseover="this.style.transform='scale(1.05)'"
+                                onmouseout="this.style.transform='scale(1)'">
+                            <a *ngIf="!img.startsWith('data:image')"
+                                [href]="img" target="_blank"
+                                style="font-size: 0.8rem; color: var(--primary); text-decoration: underline;">
+                                📄 Document {{ i + 1 }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prescription Images -->
+                <div *ngIf="req.prescription?.length > 0" style="margin-top: 0.75rem;">
+                    <p style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.5rem;">
+                        💊 Doctor Prescription
+                    </p>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <div *ngFor="let img of req.prescription; let i = index">
+                            <img *ngIf="img.startsWith('data:image')"
+                                [src]="img"
+                                (click)="openLightbox(req.prescription, i)"
+                                style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px; 
+                                       cursor: pointer; border: 2px solid #e2e8f0; transition: transform 0.2s;"
+                                onmouseover="this.style.transform='scale(1.05)'"
+                                onmouseout="this.style.transform='scale(1)'">
+                            <a *ngIf="!img.startsWith('data:image')"
+                                [href]="img" target="_blank"
+                                style="font-size: 0.8rem; color: var(--primary); text-decoration: underline;">
+                                📄 Document {{ i + 1 }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+              </td>
+
+              <td style="padding: 1rem;">
+                <span [ngClass]="req.status === 'Confirmed' ? 'badge-green' : (req.status === 'Rejected' ? 'badge-danger' : 'badge-orange')"
+                  style="padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                  {{ req.status }}
+                </span>
+              </td>
+              <td style="padding: 1rem; display: flex; gap: 6px; flex-wrap: wrap;">
+                <button class="btn btn-sm btn-primary" (click)="updateChronicStatus(req, 'Confirmed')"
+                  [disabled]="req.status === 'Confirmed'"
+                  style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Confirm</button>
+                <button class="btn btn-sm btn-danger" (click)="updateChronicStatus(req, 'Rejected')"
+                  [disabled]="req.status === 'Rejected'"
+                  style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Reject</button>
+                <button (click)="deleteChronicRequest(req)"
+                  style="background: #fee2e2; color: #b91c1c; border: none; padding: 4px 12px; 
+                         border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+                  🗑️ Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="chronicRequests.length === 0">
+              <td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted);">No chronic requests submitted yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== DOCUMENT LIGHTBOX ===== -->
+    <div *ngIf="lightboxVisible"
+      style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999;
+             display: flex; flex-direction: column; align-items: center; justify-content: center;"
+      (click)="closeLightbox()">
+
+      <!-- Box — stop propagation so clicks inside don't close -->
+      <div (click)="$event.stopPropagation()"
+        style="background: #1e293b; border-radius: 16px; padding: 1.5rem; max-width: 90vw; max-height: 90vh;
+               display: flex; flex-direction: column; align-items: center; gap: 1rem; min-width: 340px;">
+
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <span style="color: #94a3b8; font-size: 0.82rem;">
+            {{ lightboxIndex + 1 }} / {{ lightboxFiles.length }}
+          </span>
+          <strong style="color: white; font-size: 0.95rem; flex: 1; text-align: center; padding: 0 1rem;
+                         max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            {{ lightboxFilename }}
+          </strong>
+          <button (click)="closeLightbox()"
+            style="background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; line-height: 1;">×</button>
+        </div>
+
+        <!-- Image viewer -->
+        <img *ngIf="isImage(lightboxUrl)" [src]="lightboxUrl" [alt]="lightboxFilename"
+          style="max-width: 70vw; max-height: 65vh; border-radius: 8px; object-fit: contain;"
+          onerror="this.style.display='none'">
+
+        <!-- Non-image: show download/open link -->
+        <div *ngIf="!isImage(lightboxUrl)"
+          style="background: #0f172a; border-radius: 12px; padding: 3rem 2rem; text-align: center; width: 100%;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+          <p style="color: #cbd5e1; margin-bottom: 1.5rem; font-size: 0.9rem;">This file cannot be previewed in the browser.</p>
+          <button (click)="openFile(lightboxUrl); $event.stopPropagation()"
+            style="background: #00a76f; color: white; padding: 0.7rem 2rem; border-radius: 8px;
+                   border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+            ⬇ Open / Download File
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <div *ngIf="lightboxFiles.length > 1" style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+          <button (click)="lightboxPrev()" [disabled]="lightboxIndex === 0"
+            style="background: #334155; color: white; border: none; padding: 0.55rem 1.25rem;
+                   border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+                   opacity: 0.5;" [style.opacity]="lightboxIndex === 0 ? '0.35' : '1'">‹ Prev</button>
+          <button (click)="lightboxNext()" [disabled]="lightboxIndex === lightboxFiles.length - 1"
+            style="background: #334155; color: white; border: none; padding: 0.55rem 1.25rem;
+                   border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;"
+            [style.opacity]="lightboxIndex === lightboxFiles.length - 1 ? '0.35' : '1'">Next ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Us Messages -->
+    <div class="glass" *ngIf="activeSection==='contact'" style="padding: 2rem; border-radius: 16px;">
+      <h2 style="color: var(--primary); margin-bottom: 1.5rem;">Contact Us Messages</h2>
+      <div *ngFor="let msg of contactMessages; let i = index" style="background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border-left: 5px solid var(--primary); box-shadow: 0 4px 20px rgba(0,0,0,0.06); position: relative; overflow: hidden;">
+        <!-- Top Row: Name and Actions -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+          <div>
+            <h4 style="margin: 0; color: #1e293b; font-size: 1.2rem; font-weight: 700;">
+              {{ msg.firstName || '' }} {{ msg.lastName || msg.name || 'Anonymous' }}
+            </h4>
+            <div style="color: #64748b; font-size: 0.85rem; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span style="display: inline-flex; align-items: center; gap: 4px;">📧 {{ msg.email || 'No Email' }}</span>
+              <span style="color: #cbd5e1;">|</span>
+              <span>📅 {{ msg.date }}</span>
+            </div>
+          </div>
+          <button (click)="deleteContactMessage(i)" 
+                  style="background: #fee2e2; color: #b91c1c; border: none; padding: 8px 16px; 
+                         border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+                         transition: all 0.2s;"
+                  onmouseover="this.style.background='#fecaca'"
+                  onmouseout="this.style.background='#fee2e2'">
+            Delete Message
+          </button>
+        </div>
+
+        <!-- Info Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; background: #f8fafc; padding: 1rem; border-radius: 8px;">
+          <div>
+            <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; font-weight: 700;">Subject</div>
+            <div style="color: #1e293b; font-weight: 600;">{{ msg.subject || 'No Subject' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; font-weight: 700;">Phone Number</div>
+            <div style="color: #1e293b; font-weight: 600;">{{ msg.contact || 'No Phone' }}</div>
+          </div>
+        </div>
+
+        <!-- Message Body -->
+        <div style="background: white; border: 1px solid #f1f5f9; padding: 1rem; border-radius: 8px;">
+          <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; font-weight: 700;">Message Content</div>
+          <p style="margin: 0; line-height: 1.7; color: #334155; white-space: pre-wrap; font-size: 0.95rem;">{{ msg.body }}</p>
+        </div>
+      </div>
+      <div *ngIf="contactMessages.length === 0" style="padding: 2rem; text-align: center; color: var(--text-muted); background: white; border-radius: 8px;">
+        No messages received.
+      </div>
+    </div>
+
+    <!-- ===== USERS MANAGEMENT SECTION ===== -->
+    <div class="glass" *ngIf="activeSection==='users'" style="padding: 2rem; border-radius: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <h2 style="color: var(--primary); margin: 0;">Registered Users (Patients)</h2>
+            <button class="btn btn-primary" (click)="openUserModal()">+ Add New User</button>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <thead style="background: var(--primary-light); color: var(--primary-dark); text-align: left;">
+                    <tr>
+                        <th style="padding: 1rem;">Name</th>
+                        <th style="padding: 1rem;">Email</th>
+                        <th style="padding: 1rem;">Phone</th>
+                        <th style="padding: 1rem;">Status</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of users" style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 1rem; font-weight: 600; color: #1e293b;">
+                            {{ user.first_name }} {{ user.last_name }}
+                        </td>
+                        <td style="padding: 1rem; color: #64748b;">{{ user.email }}</td>
+                        <td style="padding: 1rem; color: #64748b;">{{ user.phone || 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <span class="badge-green" style="padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">Active</span>
+                        </td>
+                        <td style="padding: 1rem; display: flex; gap: 0.5rem;">
+                            <button class="btn-danger" (click)="deleteUser(user.id)" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="users.length === 0">
+                        <td colspan="5" style="padding: 3rem; text-align: center; color: #94a3b8;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">👥</div>
+                            No users registered yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+</div>
+
+<!-- Doctor Modal -->
+<div class="modal" *ngIf="showDoctorModal">
+  <div class="modal-content">
+    <h2 style="margin-top:0;">{{ currentDoctor.id ? 'Edit' : 'Add' }} Doctor</h2>
+    <form (ngSubmit)="saveDoctor()">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" name="name" [(ngModel)]="currentDoctor.name" required>
+      </div>
+    <div class="form-group">
+    <label>Specialty</label>
+    <div style="flex: 1; min-width: 180px; position: relative;">
+        <select [(ngModel)]="currentDoctor.specialty" name="specialty"
+            (ngModelChange)="apptSearchDoctor=''; apptFilterSpecialty=''"
+            style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color);
+                   border-radius: 8px; font-family: inherit; font-size: 0.9rem;
+                   background: white; color: var(--text-main); cursor: pointer; appearance: auto;">
+            <option value="" disabled>🏥 All Specialties</option>
+            <option *ngFor="let sp of uniqueSpecialties" [value]="sp">{{ sp }}</option>
+        </select>
+    </div>
+</div>
+      <div class="form-group">
+        <label>Bio</label>
+        <textarea name="bio" [(ngModel)]="currentDoctor.bio" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Weekly Schedule (Start Date)</label>
+        <input type="date" name="schedule" [(ngModel)]="currentDoctor.schedule" 
+               style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 8px;">
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.2rem;">
+        <div style="flex: 1;">
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem;">
+            Next Available Date
+          </label>
+          <input type="date" name="next_date" [(ngModel)]="currentDoctor.next_date"
+                 style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">
+        </div>
+        <div style="flex: 1;">
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem;">
+            Next Available Time
+          </label>
+          <input type="time" name="next_time" [(ngModel)]="currentDoctor.next_time"
+                 style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Doctor Image</label>
+        <input type="file" accept="image/*" (change)="onDoctorImageSelected($event)" />
+        <img *ngIf="currentDoctor.image" [src]="currentDoctor.image" alt="preview"
+          style="margin-top:0.5rem; max-height:80px; border-radius:8px; object-fit:cover; display:block; border:1px solid #eee;">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:1.5rem;">
+        <button type="button" (click)="showDoctorModal = false" style="background:#ddd; color:#333; border:none; padding:0.5rem 1rem; border-radius:4px; cursor:pointer;">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal" *ngIf="showAppointmentModal">
+  <div class="modal-content">
+    <h2 style="margin-top:0;">{{ isEditingAppointment ? 'Edit' : 'Add' }} Patient Reservations</h2>
+    <form (ngSubmit)="saveAppointment()">
+      <div class="form-group">
+        <label>Patient Name</label>
+        <input type="text" name="patient_name" [(ngModel)]="currentAppointment.patient_name" required>
+      </div>
+      <div class="form-group">
+        <label>Patient Phone</label>
+        <input type="text" name="patient_phone" [(ngModel)]="currentAppointment.patient_phone" required>
+      </div>
+
+      <!-- Doctor selection with search + specialty filter -->
+      <div class="form-group">
+        <label>Filter by Specialty</label>
+        <select [(ngModel)]="apptFilterSpecialty" name="apptFilterSpecialty" (ngModelChange)="apptSearchDoctor=''">
+          <option value="">All Specialties</option>
+          <option *ngFor="let sp of specialties" [value]="sp">{{ sp }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Search Doctor</label>
+        <input type="text" name="apptSearchDoctor" [(ngModel)]="apptSearchDoctor" placeholder="Type a doctor name…">
+      </div>
+      <div class="form-group">
+        <label>Select Doctor</label>
+        <select name="doctor" [(ngModel)]="currentAppointment.doctor" required>
+          <option [value]="null" disabled>-- Choose a doctor --</option>
+          <option *ngFor="let doc of filteredDoctors" [value]="doc.id">{{doc.name}} — {{doc.specialty}}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="appointment_date" [(ngModel)]="currentAppointment.appointment_date" required>
+      </div>
+      <div class="form-group">
+        <label>Reason</label>
+        <textarea name="reason" [(ngModel)]="currentAppointment.reason" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" [(ngModel)]="currentAppointment.status">
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Payment Status</label>
+        <select name="payment_status" [(ngModel)]="currentAppointment.payment_status">
+          <option value="Unpaid">Unpaid</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:1.5rem;">
+        <button type="button" (click)="showAppointmentModal = false" style="background:#ddd; color:#333; border:none; padding:0.5rem 1rem; border-radius:4px; cursor:pointer;">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- News Modal -->
+<div class="modal" *ngIf="showNewsModal">
+  <div class="modal-content">
+    <h2 style="margin-top:0;">{{ currentNews.id ? 'Edit' : 'Add' }} News</h2>
+    <form (ngSubmit)="saveNews()">
+
+      <!-- Title -->
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" [(ngModel)]="currentNews.title" required>
+      </div>
+
+      <!-- Category Dropdown -->
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category" [(ngModel)]="currentNews.category" required
+            style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid #ddd;
+                   border-radius: 8px; font-family: inherit; font-size: 0.9rem;
+                   background: white; cursor: pointer; appearance: auto;">
+          <option value="" disabled>اختر التصنيف</option>
+          <option value="أخبار المستشفى">🏥 أخبار المستشفى</option>
+          <option value="إنجازات طبية">🏆 إنجازات طبية</option>
+          <option value="فعاليات وأحداث">📅 فعاليات وأحداث</option>
+          <option value="خدمات جديدة">✨ خدمات جديدة</option>
+          <option value="أطباء ومتخصصون">👨‍⚕️ أطباء ومتخصصون</option>
+          <option value="توعية صحية">💊 توعية صحية</option>
+          <option value="تكنولوجيا طبية">🔬 تكنولوجيا طبية</option>
+          <option value="شراكات ومؤتمرات">🤝 شراكات ومؤتمرات</option>
+        </select>
+      </div>
+
+      <!-- Date Calendar Picker -->
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="date" [(ngModel)]="currentNews.date" required
+            style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid #ddd;
+                   border-radius: 8px; font-family: inherit; font-size: 0.9rem;
+                   background: white; cursor: pointer;">
+      </div>
+
+      <!-- Summary -->
+      <div class="form-group">
+        <label>Summary</label>
+        <textarea name="summary" [(ngModel)]="currentNews.summary" rows="3" required></textarea>
+      </div>
+
+      <!-- Full Content -->
+      <div class="form-group">
+        <label>Full Content</label>
+        <textarea name="content" [(ngModel)]="currentNews.content" rows="5"></textarea>
+      </div>
+
+      <!-- Image Gallery Preview -->
+      <div class="form-group" *ngIf="currentNews.images && currentNews.images.length > 0">
+        <label>Image Gallery ({{currentNews.images.length}})</label>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.5rem;">
+          <div *ngFor="let img of currentNews.images; let i = index" style="position: relative;">
+            <img [src]="img" style="width: 100%; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;">
+            <button type="button" (click)="removeNewsImage(i)" 
+                    style="position: absolute; top: -5px; right: -5px; background: #ff4d4d; color: white; 
+                           border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer;">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label>News Images (Select one or more)</label>
+        <input type="file" accept="image/*" (change)="onNewsImageSelected($event)" multiple />
+      </div>
+
+      <!-- Actions -->
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <button type="button" (click)="showNewsModal = false"
+            style="flex:1; background:#ddd; color:#333; border:none; 
+                   padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;">
+            Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">
+            Save
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal" *ngIf="showEventModal">
+  <div class="modal-content">
+    <h2 style="margin-top:0;">{{ currentEvent.id != null && currentEvent.id !== '' ? 'Edit' : 'Add' }} Event</h2>
+    <form (ngSubmit)="saveEvent()">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="evTitle" [(ngModel)]="currentEvent.title" required>
+      </div>
+      <div class="form-group">
+        <label>Tag</label>
+        <input type="text" name="evTag" [(ngModel)]="currentEvent.tag" placeholder="e.g. Community">
+      </div>
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+        <div style="flex: 1;">
+          <label>Event Date</label>
+          <input type="date" name="evDate" [(ngModel)]="currentEvent.evDate" required
+                 style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;">
+        </div>
+        <div style="flex: 1;">
+          <label>Event Time</label>
+          <input type="time" name="evTime" [(ngModel)]="currentEvent.evTime"
+                 style="width: 100%; padding: 0.6rem; border: 1px solid #ddd; border-radius: 6px;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" name="evLocation" [(ngModel)]="currentEvent.location" placeholder="e.g. Main lobby">
+      </div>
+      <div class="form-group">
+        <label>Summary</label>
+        <textarea name="evSummary" [(ngModel)]="currentEvent.summary" rows="3" required></textarea>
+      </div>
+      
+      <!-- Event Image Gallery -->
+      <div class="form-group" *ngIf="currentEvent.images && currentEvent.images.length > 0">
+        <label>Event Gallery ({{currentEvent.images.length}})</label>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.5rem;">
+          <div *ngFor="let img of currentEvent.images; let i = index" style="position: relative;">
+            <img [src]="img" style="width: 100%; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;">
+            <button type="button" (click)="removeEventImage(i)" 
+                    style="position: absolute; top: -5px; right: -5px; background: #ff4d4d; color: white; 
+                           border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer;">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Event Images (Select one or more)</label>
+        <input type="file" accept="image/*" (change)="onImageSelected($event)" multiple />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:1.5rem;">
+        <button type="button" (click)="showEventModal = false" style="background:#ddd; color:#333; border:none; padding:0.5rem 1rem; border-radius:4px; cursor:pointer;">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- User Modal -->
+<div class="modal" *ngIf="showUserModal">
+    <div class="modal-content" style="max-width: 500px;">
+        <h2 style="margin-top: 0; color: var(--primary);">{{ currentUser.id ? 'Edit User' : 'Add New User' }}</h2>
+        <form (ngSubmit)="saveUser()">
+            <div style="display: flex; gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" [(ngModel)]="currentUser.first_name" required placeholder="First Name">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" [(ngModel)]="currentUser.last_name" required placeholder="Last Name">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" [(ngModel)]="currentUser.email" required placeholder="email@example.com">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone" [(ngModel)]="currentUser.phone" placeholder="+20 ...">
+            </div>
+
+            <div class="form-group" *ngIf="!currentUser.id">
+                <label>Password</label>
+                <input type="password" name="password" [(ngModel)]="currentUser.password" required placeholder="••••••••">
+                <small style="color: #64748b; font-size: 0.75rem;">Password is required for new users.</small>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="button" (click)="showUserModal = false"
+                    style="flex: 1; background: #f1f5f9; color: #475569; border: none; padding: 0.75rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.75rem;">
+                    {{ currentUser.id ? 'Update User' : 'Create User' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

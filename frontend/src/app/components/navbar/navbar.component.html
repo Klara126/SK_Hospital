@@ -1,0 +1,84 @@
+<div class="side-socials">
+  <a href="https://www.facebook.com/themskuh" target="_blank" class="side-icon facebook"><img src="assets/facebook.png" alt="Facebook"></a>
+  <a href="https://www.instagram.com/souad_kafafi_hospital" target="_blank" class="side-icon instagram"><img src="assets/instgram.png" alt="Instagram"></a>
+  <a href="https://www.linkedin.com/company/skuh/" target="_blank" class="side-icon linkedin"><img src="assets/linkedin.png" alt="LinkedIn"></a>
+</div>
+
+<nav class="navbar" (click)="$event.stopPropagation()">
+  <div class="nav-content">
+
+    <div class="logo" routerLink="/" (click)="onNavClick($event, '/')">
+      <img src="/assets/logo2.png" alt="SKUH" class="logo-img">
+    </div>
+<ul class="nav-links" [class.open]="isMenuOpen">
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="onNavClick($event, '/')">Home</a></li>
+      <li><a routerLink="/about" routerLinkActive="active" (click)="isMenuOpen=false">About Us</a></li>
+      <li><a routerLink="/services" routerLinkActive="active" (click)="isMenuOpen=false">Services</a></li>
+      <li><a routerLink="/doctors" routerLinkActive="active" (click)="isMenuOpen=false">Doctors</a></li>
+      <li><a routerLink="/schedules" routerLinkActive="active" (click)="isMenuOpen=false">Schedules</a></li>
+           <li *ngIf="isPatient">
+    <a routerLink="/portal">My Portal</a>
+  </li>
+      <li><a routerLink="/news" routerLinkActive="active" (click)="isMenuOpen=false">News</a></li>
+      <li><a routerLink="/events" routerLinkActive="active" (click)="isMenuOpen=false">Events</a></li>
+      <li><a routerLink="/contact" routerLinkActive="active" (click)="isMenuOpen=false">Contact Us</a></li>
+      <li>
+ 
+ 
+
+  <!-- 👇 OPTIONAL -->
+    <!-- <li *ngIf="isPatient">
+      <a routerLink="/appointment">Book Appointment</a>
+    </li> -->
+</ul>
+  
+    
+
+    <!-- <ul class="nav-links" [class.open]="isMenuOpen" *ngIf="isPatient && !isAdmin">
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="isMenuOpen=false">Home</a></li>
+      <li><a routerLink="/doctors" routerLinkActive="active" (click)="isMenuOpen=false">Doctors</a></li>
+      <li><a routerLink="/appointment" routerLinkActive="active" (click)="isMenuOpen=false">Book Appointment</a></li>
+      <li><a routerLink="/portal" routerLinkActive="active" (click)="isMenuOpen=false">My Portal</a></li>
+      <li><a routerLink="/contact" routerLinkActive="active" (click)="isMenuOpen=false">Contact Us</a></li>
+    </ul> -->
+
+    <div class="nav-actions" style="display: flex; align-items: center; gap: 1.2rem;">
+      
+      <a href="tel:16111" class="btn-emergency">
+        <i data-lucide="phone-call"></i> 16111
+      </a>
+
+      
+      <ng-container *ngIf="!isLoggedIn && !isAdmin">
+        
+        <a routerLink="/login" class="btn-login-link">Login</a>
+      </ng-container>
+
+      <ng-container *ngIf="isPatient && !isAdmin">
+        <div class="user-pill">
+          <span class="user-name">
+            <i data-lucide="user"></i> {{ currentUser?.name?.split(' ')[0] || 'User' }}
+          </span>
+          <button (click)="logout()" class="btn-logout-small">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="isAdmin">
+        <div class="admin-pill" style="display: flex; align-items: center; gap: 0.8rem;">
+          <span style="color: #f59e0b; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 4px;">
+            <i data-lucide="shield-check" style="width: 16px;"></i> ADMIN
+          </span>
+          <a routerLink="/admin" class="btn-admin-dash">Dashboard</a>
+          <button (click)="logout()" class="btn-logout-small"><i data-lucide="log-out"></i></button>
+        </div>
+      </ng-container>
+
+    </div>
+
+    <button class="mobile-menu-btn" (click)="isMenuOpen = !isMenuOpen">
+      <i [attr.data-lucide]="isMenuOpen ? 'x' : 'menu'"></i>
+    </button>
+  </div>
+</nav>
