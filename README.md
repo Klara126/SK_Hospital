@@ -9,7 +9,7 @@ israa , fajr , joyce , basmala , renad , nadine, menna , klara , youssef , abdel
 ```
 SK_Hospital/
 ├── backend/     → Django REST API (Python)
-└── frontend/    → Frontend application (React)
+└── frontend/    → Frontend application (Angular)
 ```
 
 ## ⚙️ Getting Started
